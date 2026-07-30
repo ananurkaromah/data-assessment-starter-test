@@ -20,15 +20,14 @@ from airflow.providers.postgres.hooks.postgres import PostgresHook #added
 # move connection code inside the function:
 
 def get_conn():
-    hook = PostgresHook(postgres_conn_id="warehouse_db") #in dipelajari lagi, nyambung ke hook
+    hook = PostgresHook(postgres_conn_id="warehouse_db")
     return hook.get_conn()
 
 def extract(**context):
-    conn = get.conn() #moved connection code
+    conn = get_conn()
     df = pd.read_sql("SELECT * FROM raw.sales", conn)
     conn.close()
     return df
-
 
 def transform(**context):
     ti = context["ti"]
@@ -37,12 +36,9 @@ def transform(**context):
     df["loaded_at"] = datetime.now()
     return df
 
-
-
 def load(**context):
     ti = context["ti"]
     df = ti.xcom_pull(task_ids="transform")
-
 
 # add failure conditions, check first ---
     if df is None:
@@ -53,7 +49,6 @@ def load(**context):
     missing = required_cols - set(df.columns)
     if missing:
         raise ValueError(f"Missing expected columns: {missing}")
-
 
     today = datetime.now().strftime("%Y-%m-%d")
     conn = get_conn()
@@ -72,7 +67,7 @@ def load(**context):
     except Exception:
         pass 
     """
-            #correction
+            #after that insert -> idempotent
             cur.execute(
                 "INSERT INTO analytics.daily_sales (date, product, total) "
                 "VALUES (%s, %s, %s)",
