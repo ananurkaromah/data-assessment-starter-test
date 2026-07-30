@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+logs/
+
+#adding
+.env
+*.json
+.venv/
+venv/
+airflow.db
+airflow.cfg
+airflow-webserver.pid
+standalone_admin_password.txt
+.DS_Store
+.env
